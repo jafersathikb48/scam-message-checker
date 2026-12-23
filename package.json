@@ -1,0 +1,14 @@
+{
+  "name": "satark",
+  "version": "1.0.0",
+  "description": "n8n workflow that checks a pasted SMS, WhatsApp or email message for Indian scam patterns, live phishing links and newly registered domains",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/",
+    "build": "node scripts/build.js",
+    "data": "sh scripts/fetch-data.sh",
+    "evaluate": "node scripts/evaluate.js data/SMSSpamCollection data/tranco_top5000.csv data/openphish.txt data/Dataset_5971.csv --rdap=60"
+  },
+  "engines": { "node": ">=20" }
+}
