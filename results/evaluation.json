@@ -1,0 +1,103 @@
+{
+  "run_at": "2026-12-23T20:47:57.274Z",
+  "feed_file": "openphish_20261224.txt",
+  "sms": {
+    "messages": 5574,
+    "spam": 747,
+    "ham": 4827,
+    "flagged_spam": 127,
+    "missed_spam": 620,
+    "false_alarms": 0,
+    "precision": 100,
+    "recall": 17,
+    "false_alarm_rate": 0
+  },
+  "smishing": {
+    "ham_tuning": {
+      "total": 2430,
+      "flagged": 0,
+      "scam": 0,
+      "flagged_rate": 0
+    },
+    "ham_held_out": {
+      "total": 2414,
+      "flagged": 0,
+      "scam": 0,
+      "flagged_rate": 0
+    },
+    "smishing_tuning": {
+      "total": 307,
+      "flagged": 114,
+      "scam": 22,
+      "flagged_rate": 37.1
+    },
+    "smishing_held_out": {
+      "total": 331,
+      "flagged": 97,
+      "scam": 19,
+      "flagged_rate": 29.3
+    },
+    "spam_held_out": {
+      "total": 240,
+      "flagged": 2,
+      "scam": 0,
+      "flagged_rate": 0.8
+    },
+    "spam_tuning": {
+      "total": 249,
+      "flagged": 2,
+      "scam": 0,
+      "flagged_rate": 0.8
+    }
+  },
+  "benign": {
+    "sites": 5000,
+    "flagged_risky": 0,
+    "false_alarm_rate": 0,
+    "examples": []
+  },
+  "phish": {
+    "urls": 300,
+    "risky_without_feed": 11,
+    "risky_rate": 3.7,
+    "any_signal_rate": 68.7,
+    "top_reasons": [
+      [
+        "hosted on a free site builder or file host",
+        186
+      ],
+      [
+        "uses the .<tld> ending, common in scam links",
+        11
+      ],
+      [
+        "site name itself says \"<brand>\", \"kyc\", \"reward\" or similar",
+        11
+      ],
+      [
+        "uses the name \"<brand>\" but is not its official site",
+        8
+      ],
+      [
+        "the link asks you to log in, verify or update something",
+        8
+      ],
+      [
+        "unusually many subdomains",
+        4
+      ],
+      [
+        "hides the real site after an @ sign",
+        1
+      ]
+    ]
+  },
+  "rdap": {
+    "domains_tried": 60,
+    "with_age": 49,
+    "median_days": 23,
+    "under_30_days": 25,
+    "under_180_days": 30,
+    "share_under_180": 61.2
+  }
+}
