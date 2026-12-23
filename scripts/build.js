@@ -1,0 +1,37 @@
+// Builds workflow/satark.json from workflow/template.json, pasting src/core.js into both Code nodes.
+// Run after any change to core.js: node scripts/build.js
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const core = fs.readFileSync(path.join(root, 'src', 'core.js'), 'utf8')
+  .replace(/\nif \(typeof module !== 'undefined'\) \{[\s\S]*?\n\}\n?$/, '\n');
+
+const glue = `
+// ---- n8n glue: everything above is src/core.js ----
+const input = $input.first().json;
+const text = String(input.body?.message ?? input.message ?? input.Message ?? '').slice(0, 5000);
+let feed = new Set();
+try { feed = parseFeed(await this.helpers.httpRequest({ url: 'https://openphish.com/feed.txt', timeout: 10000 })); } catch (e) { /* feed down: other checks still run */ }
+
+const found = extract(text);
+const links = found.urls.slice(0, 10).map((u) => urlSignals(u, feed));
+const linkInfo = {};
+let servers = {};
+try { servers = rdapServers(await this.helpers.httpRequest({ url: 'https://data.iana.org/rdap/dns.json', json: true, timeout: 8000 })); } catch (e) { /* no ages this time */ }
+for (const d of [...new Set(links.map((l) => l.domain).filter((d) => d && !/^\\d/.test(d)))].slice(0, 5)) {
+  const url = rdapUrl(servers, d);
+  if (!url) continue;
+  try {
+    const r = await this.helpers.httpRequest({ url, json: true, timeout: 8000, headers: { accept: 'application/rdap+json' } });
+    linkInfo[d] = { ageDays: domainAgeDays(r) };
+  } catch (e) { /* registry did not answer: skip age */ }
+}
+const v = verdict(text, links, linkInfo);
+return [{ json: { verdict: v.level, title: v.title, scam_type: v.scamType, reasons: v.reasons, links: v.links, found, advice: v.advice, html: renderHtml(v, found), feed_size: feed.size } }];
+`;
+
+const wf = JSON.parse(fs.readFileSync(path.join(root, 'workflow', 'template.json'), 'utf8'));
+for (const node of wf.nodes.filter((n) => n.type === 'n8n-nodes-base.code')) node.parameters.jsCode = core.trimEnd() + '\n' + glue;
+fs.writeFileSync(path.join(root, 'workflow', 'satark.json'), JSON.stringify(wf, null, 2) + '\n');
+console.log('wrote workflow/satark.json');

@@ -1,0 +1,159 @@
+{
+  "name": "Satark: scam message checker",
+  "nodes": [
+    {
+      "id": "a1f3c2d0-1b2e-4c11-9d01-5e7a1f0c2b01",
+      "name": "Paste a message",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6f1d2c3b-7a8e-4f90-b1c2-d3e4f5a6b7c8",
+      "parameters": {
+        "formTitle": "Satark: is this message a scam?",
+        "formDescription": "Paste an SMS, WhatsApp or email message you are unsure about. Satark checks the links against a live phishing feed, looks up how old each website is, and matches the text against the scam types India's cybercrime advisories warn about. Nothing is stored.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "placeholder": "e.g. Dear customer, your SBI YONO account will be blocked today. Update PAN: http://...",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "satark",
+          "buttonLabel": "Check"
+        }
+      }
+    },
+    {
+      "id": "a1f3c2d0-1b2e-4c11-9d01-5e7a1f0c2b02",
+      "name": "Check message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": ""
+      }
+    },
+    {
+      "id": "a1f3c2d0-1b2e-4c11-9d01-5e7a1f0c2b03",
+      "name": "Show verdict",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        0
+      ],
+      "webhookId": "7a2e3d4c-8b9f-4a01-c2d3-e4f5a6b7c8d9",
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $json.html }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1f3c2d0-1b2e-4c11-9d01-5e7a1f0c2b04",
+      "name": "API: POST /check",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        240
+      ],
+      "webhookId": "8b3f4e5d-9c0a-4b12-d3e4-f5a6b7c8d9e0",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "check",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1f3c2d0-1b2e-4c11-9d01-5e7a1f0c2b05",
+      "name": "Check message (API)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "jsCode": ""
+      }
+    },
+    {
+      "id": "a1f3c2d0-1b2e-4c11-9d01-5e7a1f0c2b06",
+      "name": "Reply with JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        480,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { verdict: $json.verdict, title: $json.title, scam_type: $json.scam_type, reasons: $json.reasons, links: $json.links, found: $json.found, advice: $json.advice } }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Paste a message": {
+      "main": [
+        [
+          {
+            "node": "Check message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check message": {
+      "main": [
+        [
+          {
+            "node": "Show verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API: POST /check": {
+      "main": [
+        [
+          {
+            "node": "Check message (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check message (API)": {
+      "main": [
+        [
+          {
+            "node": "Reply with JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
