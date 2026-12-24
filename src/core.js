@@ -52,14 +52,16 @@ const PATTERNS = [
     id: 'digital_arrest', label: '"Digital arrest" / fake police or CBI call', signals: [
       [/digital (arrest|custody)/, 4], [/\b(cbi|ncb|ed|enforcement directorate|narcotics|customs|cyber cell|crime branch|mumbai police|trai)\b/, 2],
       [/(arrest|warrant|fir|case) (has been |is )?(registered|filed|issued)|money laundering|drug(s)? (parcel|package)/, 3],
-      [/(video call|skype|stay on (the )?call|do not (tell|inform) (anyone|family))/, 3], [/(verify|safe|rbi|secure) account.*(transfer|deposit)|transfer.*(verification|safe custody)/, 3],
+      [/(video call|skype|stay on (the )?call|do not (tell|inform) (anyone|family))/, 3],
+      [/(giraftar|giraftaar|arrest) (kar|ho) (liya|lenge|jaoge|sakte)|aapke naam (par|pe|se) (parcel|case|fir|warrant)/, 3], [/(verify|safe|rbi|secure) account.*(transfer|deposit)|transfer.*(verification|safe custody)/, 3],
     ],
   },
   {
     id: 'kyc_block', label: 'Bank / KYC / PAN block threat', signals: [
       [/\b(kyc|pan|aadhaar|aadhar)\b.*\b(update|expire|expired|pending|block|suspend|verify|link)/, 3],
       [/(account|card|yono|net ?banking|sim).{0,30}(will be |has been |is )?(blocked|suspended|deactivated|closed|frozen)/, 3],
-      [/(reward points?|credit points?).{0,40}(expire|redeem|claim)/, 3], [/\b(today|within 24 ?h(ours|rs)?|immediately|tonight)\b/, 1],
+      [/(reward points?|credit points?).{0,40}(expire|redeem|claim)/, 3],
+      [/(khata|account|sim|card).{0,20}(band|block|bandh) (ho jayega|ho jaega|hoga|kar diya|kar denge)/, 3], [/(kyc|pan|aadhaar|aadhar).{0,20}(update|link|verify) (karein|karen|karo|kare|kijiye)/, 3], [/\b(today|within 24 ?h(ours|rs)?|immediately|tonight)\b/, 1],
       [/(unusual|suspicious|unauthori[sz]ed) (activity|transaction|log ?in|sign-?in|access)/, 3], [/(id|account|password|card).{0,30}(due to expire|will expire|expires? today|has expired|suspension)/, 3],
       [/(log ?in|sign ?in|confirm|verify|review|update).{0,40}(secure link|link below|this link|following link|via the link)/, 2],
     ],
@@ -74,14 +76,16 @@ const PATTERNS = [
   {
     id: 'bill_disconnect', label: 'Electricity / gas bill disconnection', signals: [
       [/(electricity|power|light|current|eb|gas) (connection|supply|bill).{0,40}(disconnect|cut|suspend)/, 4],
-      [/(last|previous) month.{0,20}bill.{0,20}(not|was not) (updated|paid)/, 3], [/(contact|call).{0,30}(electricity|eb) officer/, 3],
+      [/(last|previous) month.{0,20}bill.{0,20}(not|was not) (updated|paid)/, 3],
+      [/(bijli|light|current).{0,15}(connection|bill|supply).{0,25}(kat|kaat|band|bandh) (jayega|jaega|diya|denge)/, 4], [/(contact|call).{0,30}(electricity|eb) officer/, 3],
     ],
   },
   {
     id: 'task_job', label: 'Part-time job / task / "like and earn" scam', signals: [
       [/(part[ -]?time|work from home|wfh|home based) (job|work|income|opportunit)/, 3], [/(earn|salary|income|daily).{0,25}(₹|rs\.?|inr)\s?\d{3,}/, 2],
       [/(like|subscribe|rate|review).{0,30}(videos?|hotels?|products?|youtube|google maps).{0,40}(earn|pay|commission)/, 4],
-      [/(prepaid|merchant) task|telegram (group|task)|recharge (task|to unlock)|vip (task|level)/, 4], [/no (experience|investment) (needed|required)/, 1],
+      [/(prepaid|merchant) task|telegram (group|task)|recharge (task|to unlock)|vip (task|level)/, 4],
+      [/ghar (baithe|se|par) .{0,25}(kamaye|kamayein|kamao|kamaiye|paise|earning|income)/, 3], [/no (experience|investment) (needed|required)/, 1],
     ],
   },
   {
@@ -95,12 +99,13 @@ const PATTERNS = [
     id: 'prize', label: 'Lottery / prize / free gift', signals: [
       [/(\bwon\b|winner|selected|lucky draw|lottery|jackpot|kbc|kaun banega crorepati|awarded|bonus caller prize)/, 3], [/(claim|collect|receive).{0,40}(prize|reward|gift|cash|amount|award|bonus)/, 3],
       [/(guaranteed|free).{0,20}(prize|cash|award|gift card|holiday|voucher)/, 2],
+      [/(aapne|aap ne|apne).{0,30}(jeeta|jeete|jita|jeet liya)|inaam|lottery (lagi|nikli)/, 3],
       [/(processing|registration|gst|tax|delivery) (fee|charge).{0,30}(pay|deposit|send)/, 2],
     ],
   },
   {
     id: 'refund_upi', label: 'Fake refund, UPI collect request or "sent by mistake"', signals: [
-      [/(sent|transferred|paid) (to you )?by mistake|wrong(ly)? (sent|transfer)/, 4], [/(enter|share|tell).{0,20}(upi )?pin.{0,30}(receive|get|refund|credit)/, 5],
+      [/(sent|transferred|paid) (to you )?by mistake|wrong(ly)? (sent|transfer)|galti se (bhej|transfer|aa gaye|aaya)/, 4], [/(enter|share|tell).{0,20}(upi )?pin.{0,30}(receive|get|refund|credit)/, 5],
       [/(refund|cashback).{0,40}(approve|accept|scan|qr|collect request)/, 3], [/scan (this |the )?qr.{0,30}(receive|get|refund)/, 4],
       [/(tax|emergency|government|income tax|it) refund|entitled to.{0,40}refund|refund.{0,30}(is ready|ready to be claimed|claim|pending)/, 4],
     ],
@@ -127,6 +132,8 @@ const PATTERNS = [
 const CUES = [
   [/\b(urgent|urgently|immediately|final (notice|warning)|last (date|chance|warning)|within \d+ ?(min|minutes|hours?|hrs))\b/, 1, 'creates urgency'],
   [/\b(otp|one time password|cvv|upi pin|atm pin|mpin)\b/, 2, 'asks for an OTP, PIN or CVV'],
+  [/\b(turant|jaldi se|abhi turant|aaj raat tak|24 ghante)\b/, 1, 'creates urgency'],
+  [/(kisi ko|ghar par|family ko) (mat|na) (batana|batayein|bataye|bataen)/, 2, 'tells you to keep it secret'],
   [/(do not|don't) (share|tell|inform).{0,30}(anyone|family|bank|police)/, 2, 'tells you to keep it secret'],
   [/(pay|send|transfer|deposit).{0,30}(₹|rs\.?|inr)\s?\d/, 1, 'asks you to pay money'],
   [/(call|dial|ring).{0,25}\b(09\d{8,9}|087\d{7,8}|0870|0871|1900\d+|140\d{7})/, 2, 'asks you to call a premium-rate or promo number'],

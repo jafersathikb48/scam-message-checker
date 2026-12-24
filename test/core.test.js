@@ -96,3 +96,23 @@ test('does not report the age of a free hosting platform as the page age', () =>
   const v = c.verdict('see this', [l], { 'blogspot.com': { ageDays: 9640 } });
   assert.equal(v.links[0].ageDays, undefined);
 });
+
+test('reads common Hinglish scam messages', () => {
+  const cases = [
+    ['Aapka SBI khata aaj band ho jayega. Turant KYC update karein: sbi-kyc-help.top', 'kyc_block'],
+    ['Aapka bijli connection aaj raat 9:30 baje kat jayega. Turant bijli officer ko call karein 9123456780', 'bill_disconnect'],
+    ['Ghar baithe roz Rs 3000 kamaye, bas YouTube videos like karo. Telegram group join karo', 'task_job'],
+    ['Main CBI se bol raha hoon. Aapke naam par parcel mein drugs mile hain, aap digital arrest mein ho. Kisi ko mat batana', 'digital_arrest'],
+  ];
+  for (const [msg, type] of cases) {
+    const f = c.extract(msg);
+    const v = c.verdict(msg, f.urls.map((u) => c.urlSignals(u)));
+    assert.notEqual(v.level, 'no_red_flags', msg);
+    assert.equal(v.scamType, type, msg);
+  }
+});
+
+test('ordinary Hinglish chat raises no flags', () => {
+  const v = c.verdict('Bhai kal college jaldi aana, lab record submit karna hai. Ghar se nikalte waqt call karna', []);
+  assert.equal(v.level, 'no_red_flags');
+});
