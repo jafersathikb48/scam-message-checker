@@ -1,172 +1,216 @@
 # Scam Message Checker
 
-[![test](https://github.com/jafersathikb48/scam-message-checker/actions/workflows/test.yml/badge.svg)](https://github.com/jafersathikb48/scam-message-checker/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE) ![n8n](https://img.shields.io/badge/n8n-2.x-EA4B71?style=flat-square&logo=n8n&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white) ![No API keys](https://img.shields.io/badge/API%20keys-none-2ea44f?style=flat-square)
+[![CI](https://img.shields.io/github/actions/workflow/status/jafersathikb48/scam-message-checker/test.yml?branch=main&style=flat-square&label=CI)](https://github.com/jafersathikb48/scam-message-checker/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE) ![n8n](https://img.shields.io/badge/n8n-2.x-EA4B71?style=flat-square&logo=n8n&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-Node.js%2020%2B-F7DF1E?style=flat-square&logo=javascript&logoColor=black) ![No API keys](https://img.shields.io/badge/API%20keys-none-2ea44f?style=flat-square)
 
-An n8n workflow that tells you whether a message is a scam. Paste an SMS, WhatsApp or email message and it checks it in a few seconds:
+An n8n workflow that tells you whether an SMS, WhatsApp or email message is a scam. It is built around the scams that hit people in India.
 
-- every link is checked against a live phishing feed
-- each website's age is looked up with its registry
-- the text is matched against the scam types India's cybercrime advisories warn about most
+Indians lost ₹22,845 crore to cyber fraud in 2024, three times the 2023 figure ([Home Ministry reply in Parliament, July 2025](https://scroll.in/latest/1084796/indians-lost-rs-22845-crore-to-cyber-fraud-in-2024-a-206-rise-from-previous-year-centre)). A lot of it starts with a single message, for example:
 
-The reply says what it found, why, and where to report it.
+- a fake "digital arrest" call
+- a KYC or PAN block threat
+- an India Post redelivery fee
+- an electricity disconnection notice
+- a part-time "like and earn" job
 
-Indians lost ₹22,845 crore to cyber fraud in 2024, three times the 2023 figure ([Home Ministry reply in Parliament, July 2025](https://scroll.in/latest/1084796/indians-lost-rs-22845-crore-to-cyber-fraud-in-2024-a-206-rise-from-previous-year-centre)). Most of them started with one message: a fake "digital arrest" call, a KYC or PAN block threat, an India Post parcel fee, an electricity disconnection notice or a part-time "like and earn" job. It is meant for the moment someone gets one of those and isn't sure. It needs no account, no API key and no paid service.
+I wanted something a parent or a friend could paste a message into and get a clear answer in a few seconds, without an account, an app or an API key.
 
-<img src="docs/result.png" alt="Scam Message Checker flagging a fake India Post message whose link is on the OpenPhish feed and was registered 2 days ago">
+You paste the message into an n8n form. The workflow does three checks:
 
-## How it works
+- matches every link against a live phishing feed
+- asks each domain's registry how old it is
+- matches the text against the scam types that India's cybercrime advisories warn about
 
-The workflow has two ways in:
+The answer comes back with the reasons and the right place to report it.
 
-- a public n8n form, `/form/check-message`, for people
-- a webhook API, `POST /webhook/check`, for a Telegram or WhatsApp bot
+| Result | Form |
+|---|---|
+| <img src="docs/result.png" alt="Result page flagging a fake India Post message whose link is on the OpenPhish feed and was registered 19 days ago"> | <img src="docs/form.png" alt="The n8n form where a message is pasted"> |
 
-Both run the same checker:
+## Data
 
-1. **Extract.** It pulls out links (including bare domains like `sbi-kyc.in/login` and the `http:/` typo scammers use), Indian mobile numbers, UPI IDs and email addresses.
-2. **Check links.** Each link is compared with the [OpenPhish](https://openphish.com) community feed, which is fetched fresh on every run. It also looks for these warning signs:
-   - brand look-alikes (an "sbi", "hdfc", "indiapost" or "parivahan" site that isn't the real domain)
-   - risky endings such as `.top` and `.xyz`
-   - bare IPs and punycode letters
-   - link shorteners
-   - `@` tricks
-   - `.apk` downloads
-   - login or "verify" paths
-3. **Check domain age.** It asks each domain's own registry over RDAP, using [IANA's bootstrap list](https://data.iana.org/rdap/dns.json) to find it. A site registered days ago is a strong signal. Ages of free hosting platforms are skipped, because blogspot.com being decades old says nothing about the page on it.
-4. **Read the text.** It matches eleven scam types from I4C, RBI and DoT advisories:
-   - digital arrest
-   - KYC block
-   - parcel fee
-   - bill disconnection
-   - task job
-   - investment tips
-   - prize
-   - fake refund or UPI collect request
-   - loan app
-   - sextortion
-   - screen-sharing apps
+Nothing here is labelled by me. Every check and every number below comes from public sources:
 
-   It also weighs pressure cues: urgency, OTP or PIN requests, "don't tell anyone", and premium-rate numbers. Digit-for-letter spellings such as `FL1PKART` and `w0n` are read as letters first.
-5. **Reply.** The verdict is "Likely a scam", "Suspicious" or "No common scam signs found", with the reasons. It also gives the steps that matter in India:
-   - call 1930 if money is already gone
-   - report at cybercrime.gov.in
-   - report the number on Sanchar Saathi "Chakshu"
+- **[OpenPhish](https://openphish.com) community feed.** Live phishing URLs, refreshed every few hours. The workflow downloads it on its own and caches it for 15 minutes.
+- **RDAP.** The registries' own lookup service, which gives each domain's registration date. [IANA's bootstrap file](https://data.iana.org/rdap/dns.json) says which registry answers for each ending.
+- **[UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection).** 5,574 real SMS, each labelled ham or spam (CC BY 4.0).
+- **[Mishra & Soni SMS phishing dataset](https://doi.org/10.17632/f45bkkt8pr.1).** 5,971 messages labelled ham, spam or smishing, collected from screenshots posted online (CC BY 4.0).
+- **[Tranco](https://tranco-list.eu) top 5,000 sites.** Popular, real domains that should never be flagged.
 
-```mermaid
-flowchart LR
-  F[n8n form] --> C
-  W[Webhook API] --> C2
-  subgraph C[Code node: check message]
-    direction TB
-    X[Extract links, numbers, UPI IDs] --> L[Link signals + OpenPhish feed] --> A[RDAP domain age] --> T[Scam-type rules] --> V[Verdict]
-  end
-  C --> R[Form result page]
-  C2[Same Code node] --> J[JSON reply]
-```
+The scam types and the advice follow public advisories from I4C ([cybercrime.gov.in](https://cybercrime.gov.in)), RBI and the Department of Telecommunications ([Sanchar Saathi](https://sancharsaathi.gov.in)).
 
-All the logic lives in [`src/core.js`](src/core.js) and is unit-tested. `scripts/build.js` pastes that file into both Code nodes of `workflow/scam-message-checker.json`, so the workflow you import runs exactly the tested code. CI also checks that the committed workflow matches the current core.
+## What it does
 
-```text
-src/core.js                 extraction, link and text signals, verdict, result page
-workflow/template.json      n8n nodes and wiring (Code nodes left empty)
-workflow/scam-message-checker.json        built workflow, ready to import
-scripts/build.js            fills the Code nodes from src/core.js
-scripts/evaluate.js         measures the checker on public data
-scripts/fetch-data.sh       downloads that data
-results/evaluation.json     latest evaluation output
-test/core.test.js           node:test suite
-```
+The checker runs four steps on each message.
+
+**1. Extract.** It pulls out:
+- links, including bare domains like `sbi-kyc.in/login` and the `http:/` typo scammers use
+- Indian mobile numbers
+- UPI IDs
+- email addresses
+
+**2. Check the links.** Each link is looked up on the OpenPhish feed. It is also checked for:
+- brand look-alikes, such as an "sbi", "hdfc", "indiapost" or "parivahan" site that isn't the real domain
+- risky endings such as `.top` and `.xyz`
+- bare IPs and punycode letters
+- link shorteners and `@` tricks
+- `.apk` downloads and login or "verify" paths
+- free site builders such as Framer, Webflow and S3
+
+**3. Check the domain's age.** RDAP returns the registration date of each domain. When the page sits on a free host, the host's own age is skipped, because blogspot.com being decades old says nothing about the page on it.
+
+**4. Read the text.** It matches eleven scam types, in English and in common Hinglish phrasing:
+- digital arrest
+- KYC or account block
+- parcel fee
+- electricity disconnection
+- task job
+- stock or crypto tips
+- prize
+- fake refund or UPI collect request
+- loan app
+- sextortion
+- screen-sharing apps
+
+It also weighs pressure cues: urgency, OTP or PIN requests, "don't tell anyone", and premium-rate numbers. Digit-for-letter spellings like `FL1PKART` and `w0n` are read as letters first.
+
+The verdict is **Likely a scam**, **Suspicious** or **No common scam signs found**, with the reasons. It also gives the three steps that matter in India:
+- call 1930 if money is already gone
+- report at cybercrime.gov.in
+- report the number on Chakshu
+
+Last comes one line on what the real organisation would actually do. For example, banks don't block accounts over SMS links, and you never need a UPI PIN to receive money.
+
+There are three ways to use it:
+- **Form:** `/form/check-message` in n8n, for people.
+- **API:** `POST /webhook/check`, which returns JSON for a Telegram or WhatsApp bot.
+- **Command line:** `npm run check -- "<message>"`, without n8n.
+
+Stack: n8n 2.x (Form Trigger, Webhook, Code and Respond to Webhook nodes), JavaScript on Node.js 20+, OpenPhish, RDAP, `node:test` and GitHub Actions. There are no npm dependencies.
 
 ## Results
 
-Everything below comes from public data, measured with `scripts/evaluate.js` on 24 Dec 2026. The full output is in [`results/evaluation.json`](results/evaluation.json). Nothing was labelled by me.
+These numbers come from [`results/evaluation.json`](results/evaluation.json), measured with `npm run evaluate` on 24 Dec 2026.
 
-**False alarms (the number that matters most for a tool people trust):**
-
-| Data | Size | Flagged | Rate |
-|---|---|---|---|
-| Normal SMS, [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) | 4,827 | 0 | 0% |
-| Normal SMS, [Mishra & Soni smishing dataset](https://doi.org/10.17632/f45bkkt8pr.1) | 4,844 | 0 | 0% |
-| Popular real websites, [Tranco](https://tranco-list.eu) top 5,000 | 5,000 | 0 | 0% |
-
-**What the text rules catch on their own (no link lookups):**
+**False alarms.** For a tool people are meant to trust, this matters most.
 
 | Data | Size | Flagged |
 |---|---|---|
-| Smishing messages, held-out half, never used for tuning | 331 | 97 (29.3%) |
-| Smishing messages, tuning half | 307 | 114 (37.1%) |
-| Spam in the UCI set | 747 | 127 (17.0%) |
+| Normal SMS, UCI collection | 4,827 | **0** |
+| Normal SMS, Mishra & Soni | 4,844 | **0** |
+| Tranco top 5,000 websites | 5,000 | **0** |
 
-Most of these datasets are older UK and US texts (premium-rate quiz lines, "you have won £1,000"). The rules are built for current Indian scams, so these catch rates are a floor rather than the real figure. I tuned the rules only on even-numbered rows and report the odd rows separately, so the held-out number isn't inflated. Marketing spam (2 of 489 flagged) is meant to pass, because it is annoying but not fraud.
+**Scam texts caught from the wording alone, with no link lookups:**
 
-**Live phishing links (OpenPhish, 300 URLs, 24 Dec 2026):**
+| Data | Size | Flagged |
+|---|---|---|
+| Smishing, held-out half (never used for tuning) | 331 | 97 (29.3%) |
+| Smishing, tuning half | 307 | 114 (37.1%) |
+| Spam, UCI collection | 747 | 127 (17.0%) |
 
-- A message carrying any of these links is flagged, because the feed is checked on every run.
-- Without the feed, 68.7% of the URLs still show at least one warning sign. 62% of them sit on free hosts such as S3, Blogspot and GoDaddy Sites.
-- Domain age: 49 of the phishing domains not on free hosts returned a registration date. Their median age was **23 days**, 25 of them were under 30 days old, and 61% were under six months.
+I tuned the rules only on the even rows of the smishing set, so the held-out figure isn't inflated. Most messages in both datasets are older UK and US texts, such as premium-rate quiz lines and "you have won £1,000". These rules target current Indian scams, so treat the catch rate as a floor. The 489 marketing messages in the Mishra & Soni set are meant to pass, and only 4 were flagged.
 
-That age figure is why the RDAP step is there. Feeds lag behind new domains, but a scam site almost always looks brand new.
+**Live phishing links (300 OpenPhish URLs):**
 
-<img src="docs/form.png" alt="The Scam Message Checker n8n form" width="520">
+- Any message carrying a feed link is flagged, because the feed is checked on every run.
+- Without the feed, 74.7% of the URLs still show at least one warning sign.
+- 70% of the URLs sit on free hosts and site builders, such as S3, Framer, Webflow and Blogspot.
+- Registration dates came back for 41 of the phishing domains that weren't on free hosts. **58.5% were under six months old** and 12 were under 30 days. On the 23 Dec feed it was 61%, with a median of 23 days.
+
+Feeds lag behind brand-new domains, but most scam sites are young. That's why the age check is there.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  F[n8n form] --> C1
+  W[Webhook API] --> C2
+  subgraph core[Code node, src/core.js]
+    direction TB
+    X[Extract links, numbers, UPI IDs] --> L[Link signals + OpenPhish feed] --> A[RDAP domain age] --> T[Scam-type rules] --> V[Verdict and advice]
+  end
+  C1[Check message] -.-> core
+  C2[Check message API] -.-> core
+  C1 --> R[Result page]
+  C2 --> J[JSON reply]
+```
+
+All the logic lives in `src/core.js` and is unit-tested. `scripts/build.js` pastes that file into both Code nodes of the workflow, so the workflow you import runs exactly the tested code. CI checks that the committed workflow matches the current core.
+
+```text
+src/core.js                          extraction, link and text signals, verdict, result page
+workflow/template.json               n8n nodes and wiring (Code nodes left empty)
+workflow/scam-message-checker.json   built workflow, ready to import
+scripts/build.js                     fills the Code nodes from src/core.js
+scripts/check.js                     command line checker
+scripts/evaluate.js                  measures the checker on the public data
+scripts/fetch-data.sh                downloads that data
+results/evaluation.json              latest evaluation output
+test/core.test.js                    node:test suite
+.github/workflows/test.yml           tests on Node 20, 22 and 24
+```
 
 ## Running it
 
-You need [n8n](https://docs.n8n.io/hosting/) 2.x, either self-hosted or n8n Cloud.
+**In n8n** (self-hosted 2.x or n8n Cloud):
 
-1. In n8n, open **Workflows → Import from file** and choose [`workflow/scam-message-checker.json`](workflow/scam-message-checker.json).
+1. Open **Workflows → Import from file** and choose [`workflow/scam-message-checker.json`](workflow/scam-message-checker.json).
 2. Publish the workflow.
 3. Open `https://<your-n8n>/form/check-message` and paste a message.
 
-To try it locally with Node 20 or newer (n8n itself needs Node 22 or 24):
+**Locally** (n8n needs Node 22 or 24):
 
 ```bash
+git clone https://github.com/jafersathikb48/scam-message-checker.git
+cd scam-message-checker
 npx n8n import:workflow --input=workflow/scam-message-checker.json
 npx n8n start
-# then open http://localhost:5678/form/check-message
+# open http://localhost:5678/form/check-message
 ```
 
-The API takes JSON and returns the verdict:
+**API:**
 
 ```bash
 curl -X POST http://localhost:5678/webhook/check \
   -H "content-type: application/json" \
-  -d '{"message":"You are under digital arrest. Stay on the video call and do not tell your family."}'
+  -d '{"message":"Aapka SBI khata aaj band ho jayega. Turant KYC update karein"}'
 ```
 
 ```json
-{ "verdict": "scam", "scam_type": "digital_arrest",
-  "reasons": ["reads like a known scam: \"Digital arrest\" / fake police or CBI call", "tells you to keep it secret"], ... }
+{ "verdict": "scam", "scam_type": "kyc_block",
+  "reasons": ["reads like a known scam: Bank / KYC / PAN block threat", "creates urgency"], ... }
 ```
 
-To make it a Telegram bot, add a Telegram Trigger in front of the API branch with your own bot token, and send `$json.title` and `$json.reasons` back with a Telegram node.
-
-## Tests
+**Without n8n:**
 
 ```bash
-npm test            # 16 unit tests on the core
-npm run build       # rebuild workflow/scam-message-checker.json after changing src/core.js
-npm run data        # download the evaluation data into data/
-npm run evaluate    # reproduce results/evaluation.json
+npm run check -- "Your electricity connection will be disconnected tonight. Call officer 9876501234"
 ```
 
-The tests cover:
+The exit code is 2 for a likely scam, 1 for suspicious and 0 for no red flags.
 
-- extraction, including bare domains, file names that look like links, and hosts with ports or user info
-- Indian domain suffixes
-- brand look-alikes against real brand sites
-- feed hits and RDAP age parsing
-- the free-host age rule
-- verdicts on a digital-arrest script, a task-job message, a fake parcel SMS, a normal message and a real bank OTP alert
-- HTML escaping on the result page
+To make it a Telegram bot, put a Telegram Trigger with your own bot token in front of the API branch, and send `title` and `reasons` back with a Telegram node.
+
+**Tests and evaluation:**
+
+```bash
+npm test           # 32 tests: extraction, link signals, every scam type, Hinglish, advice, escaping
+npm run build      # rebuild the workflow after changing src/core.js
+npm run data       # download the evaluation data into data/
+npm run evaluate   # reproduce results/evaluation.json
+```
 
 ## Limitations
 
-- It is a rule-based first check, not a guarantee. A clean result means none of the common signs were found, and the page says so.
-- The text rules are English. Scams written fully in Hindi, Tamil or other Indian languages, or in Hinglish, are only caught through their links, numbers and UPI IDs.
-- OpenPhish's free feed is a sample of what is being reported. A brand-new scam domain may not be on it yet, which is what the domain-age check is for.
-- Some registries (.in among them) don't always return a registration date over RDAP. Those links are judged without an age.
-- Numbers and UPI IDs are pulled out for reporting but not checked against a fraud list, because there is no open one. Chakshu is where to report them.
-- Messages are processed in memory and not stored, but n8n keeps its own execution log unless you turn that off in the workflow settings.
+- It is a rule-based first check, not a guarantee. "No common scam signs found" means none were found, and the page says so.
+- Text rules cover English and common Hinglish. Messages written in Hindi, Tamil or other scripts are judged only on their links, numbers and UPI IDs.
+- OpenPhish's free feed is a sample of what gets reported, so a brand-new domain may not be on it yet. The age check is there for that gap.
+- Some registries, including .in, don't always return a registration date over RDAP. Those links are judged without an age.
+- Numbers and UPI IDs are pulled out for reporting, but they aren't checked against a fraud list, because there is no open one. Chakshu is where to report them.
+- Messages aren't stored by the workflow. n8n keeps its own execution log unless you turn that off in the workflow settings.
+
+## Data licence
+
+The UCI SMS Spam Collection and the Mishra & Soni dataset are CC BY 4.0. They are downloaded by `scripts/fetch-data.sh` and not redistributed here. OpenPhish's community feed is free for non-commercial use, and Tranco's list is free to use. `results/evaluation.json` contains only aggregate counts.
 
 ## License
 
