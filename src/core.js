@@ -112,7 +112,7 @@ const PATTERNS = [
   },
   {
     id: 'loan', label: 'Instant loan app / pre-approved loan', signals: [
-      [/(pre-?approved|instant|without (cibil|documents?)).{0,30}loan/, 3], [/loan.{0,40}(processing fee|insurance fee|file charge)/, 3],
+      [/(pre-?approved|instant|without (cibil|documents?)).{0,30}loan/, 3], [/loan.{0,80}(processing fee|insurance fee|file charge|gst charge)/, 3], [/without (cibil|credit score|documents?)/, 1],
       [/(download|install).{0,30}(apk|app).{0,40}loan/, 3], [/loans? for any purpose|even (if|with) (you have )?bad credit|loan.{0,25}(approved|sanctioned) (for you|instantly)/, 3],
     ],
   },

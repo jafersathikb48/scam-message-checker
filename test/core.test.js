@@ -116,3 +116,30 @@ test('ordinary Hinglish chat raises no flags', () => {
   const v = c.verdict('Bhai kal college jaldi aana, lab record submit karna hai. Ghar se nikalte waqt call karna', []);
   assert.equal(v.level, 'no_red_flags');
 });
+
+// one realistic message per scam type, worded like the examples in I4C, RBI and DoT advisories
+const SAMPLES = {
+  digital_arrest: 'Mumbai Police Cyber Cell: an FIR is registered against your Aadhaar for money laundering. You are under digital arrest. Join the Skype video call now and do not tell anyone.',
+  kyc_block: 'Dear customer, your SBI YONO account will be blocked today as your PAN is not updated. Update KYC immediately.',
+  parcel: 'India Post: your parcel is on hold due to an incomplete address. Pay the redelivery fee of Rs 25 within 24 hours.',
+  bill_disconnect: 'Dear consumer, your electricity connection will be disconnected tonight at 9:30 pm because your previous month bill was not updated. Contact electricity officer 9876501234.',
+  task_job: 'Part time job! Earn Rs 2000 daily by rating hotels on Google Maps. Join our Telegram group for the prepaid task. No experience needed.',
+  investment: 'Join our VIP stock tips WhatsApp group. Guaranteed returns of 30% per month with institutional account IPO allotment.',
+  prize: 'Congratulations! You have won Rs 25,00,000 in the KBC lucky draw. To claim your prize, pay the processing fee.',
+  refund_upi: 'Sir I sent Rs 5000 to you by mistake. Please enter your UPI PIN to receive the refund request I sent.',
+  loan: 'Pre-approved instant loan of Rs 5 lakh without CIBIL check. Pay the processing fee to release the amount.',
+  sextortion: 'Your private video will go viral on YouTube and be shared with your contacts. Pay Rs 20000 to delete it.',
+  remote_access: 'Your bank account has a problem. Install AnyDesk and share the code so our executive can fix it.',
+};
+
+for (const [type, msg] of Object.entries(SAMPLES)) {
+  test(`spots the ${type} scam`, () => {
+    const v = c.verdict(msg, []);
+    assert.notEqual(v.level, 'no_red_flags');
+    assert.ok(v.scamType === type || c.textSignals(msg).types.some((t) => t.id === type), `${type}: got ${v.scamType}`);
+  });
+}
+
+test('every scam type has a sample message', () => {
+  assert.deepEqual(Object.keys(SAMPLES).sort(), c.PATTERNS.map((p) => p.id).sort());
+});
