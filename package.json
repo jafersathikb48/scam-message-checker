@@ -8,7 +8,10 @@
     "test": "node --test test/*.test.js",
     "build": "node scripts/build.js",
     "data": "sh scripts/fetch-data.sh",
-    "evaluate": "node scripts/evaluate.js data/SMSSpamCollection data/tranco_top5000.csv data/openphish.txt data/Dataset_5971.csv --rdap=60"
+    "evaluate": "node scripts/evaluate.js data/SMSSpamCollection data/tranco_top5000.csv data/openphish.txt data/Dataset_5971.csv --rdap=60",
+    "check": "node scripts/check.js"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
