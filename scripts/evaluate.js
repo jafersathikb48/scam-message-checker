@@ -1,4 +1,4 @@
-// Measures Satark on public data. Usage:
+// Measures the checker on public data. Usage:
 //   node scripts/evaluate.js <SMSSpamCollection> <tranco.csv> <openphish.txt> [--rdap N]
 // Writes results/evaluation.json. Nothing here is hand-labelled by us.
 const fs = require('node:fs');

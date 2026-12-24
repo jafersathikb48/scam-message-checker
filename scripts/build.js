@@ -1,4 +1,4 @@
-// Builds workflow/satark.json from workflow/template.json, pasting src/core.js into both Code nodes.
+// Builds workflow/scam-message-checker.json from workflow/template.json, pasting src/core.js into both Code nodes.
 // Run after any change to core.js: node scripts/build.js
 const fs = require('node:fs');
 const path = require('node:path');
@@ -33,5 +33,5 @@ return [{ json: { verdict: v.level, title: v.title, scam_type: v.scamType, reaso
 
 const wf = JSON.parse(fs.readFileSync(path.join(root, 'workflow', 'template.json'), 'utf8'));
 for (const node of wf.nodes.filter((n) => n.type === 'n8n-nodes-base.code')) node.parameters.jsCode = core.trimEnd() + '\n' + glue;
-fs.writeFileSync(path.join(root, 'workflow', 'satark.json'), JSON.stringify(wf, null, 2) + '\n');
-console.log('wrote workflow/satark.json');
+fs.writeFileSync(path.join(root, 'workflow', 'scam-message-checker.json'), JSON.stringify(wf, null, 2) + '\n');
+console.log('wrote workflow/scam-message-checker.json');

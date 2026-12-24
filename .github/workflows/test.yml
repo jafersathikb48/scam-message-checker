@@ -11,6 +11,6 @@ jobs:
       - run: npm test
       - name: workflow JSON is built from the current core
         run: |
-          cp workflow/satark.json /tmp/before.json
+          cp workflow/scam-message-checker.json /tmp/before.json
           node scripts/build.js
-          diff -q /tmp/before.json workflow/satark.json
+          diff -q /tmp/before.json workflow/scam-message-checker.json

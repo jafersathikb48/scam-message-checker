@@ -1,4 +1,4 @@
-// Satark core: everything the n8n Code nodes run lives here, so the same code is unit-tested
+// Scam Message Checker core: everything the n8n Code nodes run lives here, so the same code is unit-tested
 // and shipped. scripts/build.js inlines this file into the workflow JSON.
 
 const SHORTENERS = new Set([

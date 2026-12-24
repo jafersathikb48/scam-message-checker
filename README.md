@@ -1,8 +1,8 @@
-# Satark
+# Scam Message Checker
 
-[![test](https://github.com/jafersathikb48/satark/actions/workflows/test.yml/badge.svg)](https://github.com/jafersathikb48/satark/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE) ![n8n](https://img.shields.io/badge/n8n-2.x-EA4B71?style=flat-square&logo=n8n&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white) ![No API keys](https://img.shields.io/badge/API%20keys-none-2ea44f?style=flat-square)
+[![test](https://github.com/jafersathikb48/scam-message-checker/actions/workflows/test.yml/badge.svg)](https://github.com/jafersathikb48/scam-message-checker/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE) ![n8n](https://img.shields.io/badge/n8n-2.x-EA4B71?style=flat-square&logo=n8n&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white) ![No API keys](https://img.shields.io/badge/API%20keys-none-2ea44f?style=flat-square)
 
-An n8n workflow that tells you whether a message is a scam. Paste an SMS, WhatsApp or email message and Satark checks it in a few seconds:
+An n8n workflow that tells you whether a message is a scam. Paste an SMS, WhatsApp or email message and it checks it in a few seconds:
 
 - every link is checked against a live phishing feed
 - each website's age is looked up with its registry
@@ -10,21 +10,21 @@ An n8n workflow that tells you whether a message is a scam. Paste an SMS, WhatsA
 
 The reply says what it found, why, and where to report it.
 
-Indians lost ₹22,845 crore to cyber fraud in 2024, three times the 2023 figure ([Home Ministry reply in Parliament, July 2025](https://scroll.in/latest/1084796/indians-lost-rs-22845-crore-to-cyber-fraud-in-2024-a-206-rise-from-previous-year-centre)). Most of them started with one message: a fake "digital arrest" call, a KYC or PAN block threat, an India Post parcel fee, an electricity disconnection notice or a part-time "like and earn" job. Satark is meant for the moment someone gets one of those and isn't sure. It needs no account, no API key and no paid service.
+Indians lost ₹22,845 crore to cyber fraud in 2024, three times the 2023 figure ([Home Ministry reply in Parliament, July 2025](https://scroll.in/latest/1084796/indians-lost-rs-22845-crore-to-cyber-fraud-in-2024-a-206-rise-from-previous-year-centre)). Most of them started with one message: a fake "digital arrest" call, a KYC or PAN block threat, an India Post parcel fee, an electricity disconnection notice or a part-time "like and earn" job. It is meant for the moment someone gets one of those and isn't sure. It needs no account, no API key and no paid service.
 
-<img src="docs/result.png" alt="Satark flagging a fake India Post message whose link is on the OpenPhish feed and was registered 2 days ago">
+<img src="docs/result.png" alt="Scam Message Checker flagging a fake India Post message whose link is on the OpenPhish feed and was registered 2 days ago">
 
 ## How it works
 
 The workflow has two ways in:
 
-- a public n8n form, `/form/satark`, for people
+- a public n8n form, `/form/check-message`, for people
 - a webhook API, `POST /webhook/check`, for a Telegram or WhatsApp bot
 
 Both run the same checker:
 
 1. **Extract.** It pulls out links (including bare domains like `sbi-kyc.in/login` and the `http:/` typo scammers use), Indian mobile numbers, UPI IDs and email addresses.
-2. **Check links.** Each link is compared with the [OpenPhish](https://openphish.com) community feed, which is fetched fresh on every run. Satark also looks for these warning signs:
+2. **Check links.** Each link is compared with the [OpenPhish](https://openphish.com) community feed, which is fetched fresh on every run. It also looks for these warning signs:
    - brand look-alikes (an "sbi", "hdfc", "indiapost" or "parivahan" site that isn't the real domain)
    - risky endings such as `.top` and `.xyz`
    - bare IPs and punycode letters
@@ -64,12 +64,12 @@ flowchart LR
   C2[Same Code node] --> J[JSON reply]
 ```
 
-All the logic lives in [`src/core.js`](src/core.js) and is unit-tested. `scripts/build.js` pastes that file into both Code nodes of `workflow/satark.json`, so the workflow you import runs exactly the tested code. CI also checks that the committed workflow matches the current core.
+All the logic lives in [`src/core.js`](src/core.js) and is unit-tested. `scripts/build.js` pastes that file into both Code nodes of `workflow/scam-message-checker.json`, so the workflow you import runs exactly the tested code. CI also checks that the committed workflow matches the current core.
 
 ```text
 src/core.js                 extraction, link and text signals, verdict, result page
 workflow/template.json      n8n nodes and wiring (Code nodes left empty)
-workflow/satark.json        built workflow, ready to import
+workflow/scam-message-checker.json        built workflow, ready to import
 scripts/build.js            fills the Code nodes from src/core.js
 scripts/evaluate.js         measures the checker on public data
 scripts/fetch-data.sh       downloads that data
@@ -97,7 +97,7 @@ Everything below comes from public data, measured with `scripts/evaluate.js` on 
 | Smishing messages, tuning half | 307 | 114 (37.1%) |
 | Spam in the UCI set | 747 | 127 (17.0%) |
 
-Most of these datasets are older UK and US texts (premium-rate quiz lines, "you have won £1,000"). Satark's rules are built for current Indian scams, so these catch rates are a floor rather than the real figure. I tuned the rules only on even-numbered rows and report the odd rows separately, so the held-out number isn't inflated. Marketing spam (2 of 489 flagged) is meant to pass, because it is annoying but not fraud.
+Most of these datasets are older UK and US texts (premium-rate quiz lines, "you have won £1,000"). The rules are built for current Indian scams, so these catch rates are a floor rather than the real figure. I tuned the rules only on even-numbered rows and report the odd rows separately, so the held-out number isn't inflated. Marketing spam (2 of 489 flagged) is meant to pass, because it is annoying but not fraud.
 
 **Live phishing links (OpenPhish, 300 URLs, 24 Dec 2026):**
 
@@ -107,22 +107,22 @@ Most of these datasets are older UK and US texts (premium-rate quiz lines, "you 
 
 That age figure is why the RDAP step is there. Feeds lag behind new domains, but a scam site almost always looks brand new.
 
-<img src="docs/form.png" alt="The Satark n8n form" width="520">
+<img src="docs/form.png" alt="The Scam Message Checker n8n form" width="520">
 
 ## Running it
 
 You need [n8n](https://docs.n8n.io/hosting/) 2.x, either self-hosted or n8n Cloud.
 
-1. In n8n, open **Workflows → Import from file** and choose [`workflow/satark.json`](workflow/satark.json).
+1. In n8n, open **Workflows → Import from file** and choose [`workflow/scam-message-checker.json`](workflow/scam-message-checker.json).
 2. Publish the workflow.
-3. Open `https://<your-n8n>/form/satark` and paste a message.
+3. Open `https://<your-n8n>/form/check-message` and paste a message.
 
 To try it locally with Node 20 or newer (n8n itself needs Node 22 or 24):
 
 ```bash
-npx n8n import:workflow --input=workflow/satark.json
+npx n8n import:workflow --input=workflow/scam-message-checker.json
 npx n8n start
-# then open http://localhost:5678/form/satark
+# then open http://localhost:5678/form/check-message
 ```
 
 The API takes JSON and returns the verdict:
@@ -144,7 +144,7 @@ To make it a Telegram bot, add a Telegram Trigger in front of the API branch wit
 
 ```bash
 npm test            # 16 unit tests on the core
-npm run build       # rebuild workflow/satark.json after changing src/core.js
+npm run build       # rebuild workflow/scam-message-checker.json after changing src/core.js
 npm run data        # download the evaluation data into data/
 npm run evaluate    # reproduce results/evaluation.json
 ```

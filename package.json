@@ -1,5 +1,5 @@
 {
-  "name": "satark",
+  "name": "scam-message-checker",
   "version": "1.0.0",
   "description": "n8n workflow that checks a pasted SMS, WhatsApp or email message for Indian scam patterns, live phishing links and newly registered domains",
   "private": true,
