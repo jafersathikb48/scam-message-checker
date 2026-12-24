@@ -1,16 +1,23 @@
 name: test
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
       - run: npm test
       - name: workflow JSON is built from the current core
         run: |
           cp workflow/scam-message-checker.json /tmp/before.json
           node scripts/build.js
           diff -q /tmp/before.json workflow/scam-message-checker.json
+      - name: command line checker runs
+        run: node scripts/check.js "Hi, see you at the library at 4" || [ $? -le 2 ]
