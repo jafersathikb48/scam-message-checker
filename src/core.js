@@ -41,6 +41,10 @@ const BRANDS = {
   netflix: ['netflix.com'],
 };
 
+// free site builders and file hosts: anyone can publish on them in minutes, and their own
+// domain age says nothing about the page
+const FREE_HOSTS = /(^|\.)(blogspot\.com|weebly\.com|godaddysites\.com|wixsite\.com|wix\.com|web\.app|firebaseapp\.com|pages\.dev|workers\.dev|r2\.dev|vercel\.app|netlify\.app|github\.io|glitch\.me|ngrok(-free)?\.(app|io|dev)|trycloudflare\.com|amazonaws\.com|framer\.(app|website)|webflow\.io|wordpress\.com|sites\.google\.com|notion\.site|carrd\.co|mystrikingly\.com|square\.site|canva\.site|my\.canva\.site|replit\.app|repl\.co|onrender\.com|herokuapp\.com|jimdosite\.com|ipfs\.[a-z.]+|dweb\.link|000webhostapp\.com|yolasite\.com|site123\.me|webnode\.page|tilda\.ws|typedream\.app|translate\.goog|cpanel\.site|temp\.domains)$/;
+
 // infrastructure domains the brands themselves run
 const OWNED = new Set(['amazonaws', 'amazonvideo', 'amazontrust', 'media-amazon', 'amazon-adsystem', 'ssl-images-amazon', 'amazonpay', 'primevideo', 'amazonalexa', 'aboutamazon', 'amazonsilk',
   'whatsapp', 'netflix', 'nflxvideo', 'nflximg', 'flipkart', 'flixcart', 'paytm', 'paytmbank', 'phonepe', 'irctc', 'hdfcbank', 'icicibank', 'axisbank', 'onlinesbi', 'sbicard', 'kotak']);
@@ -217,7 +221,7 @@ function urlSignals(url, feed) {
   const pathPart = String(url).replace(/^[a-z]+:\/\/[^/]+/i, '').toLowerCase();
   const brandSite = Object.values(BRANDS).some((d) => isOfficial(host, d));
   if (!brandSite && /(log-?in|sign-?in|verify|verification|account|update|secure|wallet|auth|kyc|otp|banking|password|unlock)/.test(pathPart)) add(2, 'the link asks you to log in, verify or update something');
-  if (/(blogspot|weebly|godaddysites|wixsite|web\.app|firebaseapp|pages\.dev|vercel\.app|netlify\.app|github\.io|glitch\.me|ngrok|trycloudflare|s3\.[a-z0-9-]+\.amazonaws)/.test(host)) add(1, 'hosted on a free site builder or file host');
+  if (FREE_HOSTS.test(host)) add(1, 'hosted on a free site builder or file host');
   return out;
 }
 

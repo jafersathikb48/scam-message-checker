@@ -150,3 +150,10 @@ test('advice matches the scam type', () => {
   assert.ok(v.advice.some((a) => a.includes('UPI PIN')));
   assert.ok(!v.advice.some((a) => a.includes('video call')));
 });
+
+test('knows the common free site builders', () => {
+  for (const u of ['https://misty-tweak-646487.framer.app/', 'https://abc.webflow.io/', 'https://x.s3.us-east-2.amazonaws.com/a.html', 'https://kyc-help.notion.site/']) {
+    assert.ok(c.urlSignals(u).reasons.some((r) => r.includes('free site builder')), u);
+  }
+  assert.ok(!c.urlSignals('https://www.framer.com/').reasons.some((r) => r.includes('free site builder')));
+});

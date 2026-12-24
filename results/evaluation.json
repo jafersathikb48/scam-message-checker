@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-12-23T20:47:57.274Z",
-  "feed_file": "openphish_20261224.txt",
+  "run_at": "2026-12-24T02:28:43.344Z",
+  "feed_file": "openphish_20261224b.txt",
   "sms": {
     "messages": 5574,
     "spam": 747,
@@ -29,24 +29,43 @@
       "total": 307,
       "flagged": 114,
       "scam": 22,
+      "types": {
+        "refund_upi": 2,
+        "prize": 101,
+        "loan": 2,
+        "parcel": 4,
+        "kyc_block": 4
+      },
       "flagged_rate": 37.1
     },
     "smishing_held_out": {
       "total": 331,
       "flagged": 97,
       "scam": 19,
+      "types": {
+        "kyc_block": 7,
+        "prize": 85,
+        "remote_access": 1,
+        "refund_upi": 2
+      },
       "flagged_rate": 29.3
     },
     "spam_held_out": {
       "total": 240,
       "flagged": 2,
       "scam": 0,
+      "types": {
+        "prize": 1
+      },
       "flagged_rate": 0.8
     },
     "spam_tuning": {
       "total": 249,
       "flagged": 2,
       "scam": 0,
+      "types": {
+        "investment": 1
+      },
       "flagged_rate": 0.8
     }
   },
@@ -58,33 +77,33 @@
   },
   "phish": {
     "urls": 300,
-    "risky_without_feed": 11,
-    "risky_rate": 3.7,
-    "any_signal_rate": 68.7,
+    "risky_without_feed": 7,
+    "risky_rate": 2.3,
+    "any_signal_rate": 74.7,
     "top_reasons": [
       [
         "hosted on a free site builder or file host",
-        186
+        210
+      ],
+      [
+        "the link asks you to log in, verify or update something",
+        12
       ],
       [
         "uses the .<tld> ending, common in scam links",
         11
       ],
       [
+        "unusually many subdomains",
+        6
+      ],
+      [
         "site name itself says \"<brand>\", \"kyc\", \"reward\" or similar",
-        11
+        4
       ],
       [
         "uses the name \"<brand>\" but is not its official site",
-        8
-      ],
-      [
-        "the link asks you to log in, verify or update something",
-        8
-      ],
-      [
-        "unusually many subdomains",
-        4
+        2
       ],
       [
         "hides the real site after an @ sign",
@@ -94,10 +113,10 @@
   },
   "rdap": {
     "domains_tried": 60,
-    "with_age": 49,
-    "median_days": 23,
-    "under_30_days": 25,
-    "under_180_days": 30,
-    "share_under_180": 61.2
+    "with_age": 41,
+    "median_days": 138,
+    "under_30_days": 12,
+    "under_180_days": 24,
+    "share_under_180": 58.5
   }
 }

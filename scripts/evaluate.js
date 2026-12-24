@@ -48,6 +48,10 @@ function smishEval() {
     by[label].total++;
     if (v.level !== 'no_red_flags') by[label].flagged++;
     if (v.level === 'scam') by[label].scam++;
+    if (v.level !== 'no_red_flags' && v.scamType) {
+      by[label].types = by[label].types || {};
+      by[label].types[v.scamType] = (by[label].types[v.scamType] || 0) + 1;
+    }
   });
   for (const k of Object.keys(by)) by[k].flagged_rate = pct(by[k].flagged, by[k].total);
   return by;
