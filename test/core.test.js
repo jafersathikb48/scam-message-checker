@@ -143,3 +143,10 @@ for (const [type, msg] of Object.entries(SAMPLES)) {
 test('every scam type has a sample message', () => {
   assert.deepEqual(Object.keys(SAMPLES).sort(), c.PATTERNS.map((p) => p.id).sort());
 });
+
+test('advice matches the scam type', () => {
+  assert.deepEqual(Object.keys(c.TIPS).sort(), c.PATTERNS.map((p) => p.id).sort());
+  const v = c.verdict(SAMPLES.refund_upi, []);
+  assert.ok(v.advice.some((a) => a.includes('UPI PIN')));
+  assert.ok(!v.advice.some((a) => a.includes('video call')));
+});

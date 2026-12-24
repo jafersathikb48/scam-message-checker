@@ -274,8 +274,22 @@ const REPORT = [
   'Do not click the link, call back, pay, or share any OTP, PIN or card details.',
   'Money already lost? Call 1930 (National Cyber Crime Helpline) right away, then file at cybercrime.gov.in.',
   'Report the SMS, call or WhatsApp number on Sanchar Saathi "Chakshu" (sancharsaathi.gov.in), or forward the SMS to 1909 to block it.',
-  'Real police, CBI or courts never "arrest" anyone on a video call or ask you to move money to "verify" it.',
 ];
+
+// one line per scam type on what the real organisation would actually do
+const TIPS = {
+  digital_arrest: 'Real police, CBI or courts never "arrest" anyone on a video call or ask you to move money to "verify" it. Hang up.',
+  kyc_block: 'Banks do not block accounts over SMS links. Update KYC only in your bank\'s own app or at a branch.',
+  parcel: 'India Post and couriers do not collect redelivery fees through links. Check tracking on the courier\'s own website.',
+  bill_disconnect: 'Electricity boards send notices through their own app or bill, not from personal numbers. Pay only on the board\'s official site.',
+  task_job: 'Real jobs never ask you to pay or "recharge" to unlock tasks. Anything that pays you first and then asks for deposits is a scam.',
+  investment: 'Check any adviser on SEBI\'s register (sebi.gov.in). Guaranteed returns are a warning sign on their own.',
+  prize: 'You cannot win a lottery you never entered, and real prizes never ask for a fee first.',
+  refund_upi: 'You never need a UPI PIN or a QR scan to receive money, only to send it.',
+  loan: 'Use only lenders listed by RBI. Genuine loans never ask for a fee before the money is paid out.',
+  sextortion: 'Do not pay; payment brings more demands. Report at cybercrime.gov.in and block the account.',
+  remote_access: 'Never install AnyDesk, TeamViewer or an APK because a caller asks. Banks never need access to your phone.',
+};
 
 // combine text and link evidence into one verdict
 function verdict(text, links, linkInfo = {}) {
@@ -300,7 +314,7 @@ function verdict(text, links, linkInfo = {}) {
   if (worstLink) { score += Math.min(worstLink, 10); reasons.push('contains a risky link'); }
   const level = score >= 7 ? 'scam' : score >= 4 ? 'suspicious' : 'no_red_flags';
   const title = { scam: 'Likely a scam', suspicious: 'Suspicious, be careful', no_red_flags: 'No common scam signs found' }[level];
-  return { level, title, score, scamType: types[0] ? types[0].id : null, reasons, links: linkReports, advice: level === 'no_red_flags' ? [REPORT[0].replace('Do not', 'Still, never')] : REPORT };
+  return { level, title, score, scamType: types[0] ? types[0].id : null, reasons, links: linkReports, advice: level === 'no_red_flags' ? [REPORT[0].replace('Do not', 'Still, never')] : [...REPORT, ...(types[0] ? [TIPS[types[0].id]] : [])] };
 }
 
 function escapeHtml(s) {
@@ -338,5 +352,5 @@ function parseFeed(text) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { rdapServers, rdapUrl, unLeet, extract, hostOf, baseDomain, urlSignals, domainAgeDays, ageSignal, textSignals, verdict, renderHtml, parseFeed, PATTERNS, BRANDS };
+  module.exports = { TIPS, rdapServers, rdapUrl, unLeet, extract, hostOf, baseDomain, urlSignals, domainAgeDays, ageSignal, textSignals, verdict, renderHtml, parseFeed, PATTERNS, BRANDS };
 }
