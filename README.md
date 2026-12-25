@@ -118,7 +118,7 @@ I tuned the rules only on the even rows of the smishing set, so the held-out fig
 
 Feeds lag behind brand-new domains, but most scam sites are young. That's why the age check is there.
 
-## How it fits together
+## How it works
 
 ```mermaid
 flowchart LR
@@ -190,7 +190,7 @@ The exit code is 2 for a likely scam, 1 for suspicious and 0 for no red flags.
 
 To make it a Telegram bot, put a Telegram Trigger with your own bot token in front of the API branch, and send `title` and `reasons` back with a Telegram node.
 
-**Tests and evaluation:**
+## Tests
 
 ```bash
 npm test           # 32 tests: extraction, link signals, every scam type, Hinglish, advice, escaping
